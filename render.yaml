@@ -4,7 +4,7 @@ services:
     env: node
     plan: free
     rootDir: bidder-delivery/bidder-evaluation-backend
-    buildCommand: npm install && npx prisma generate
+    buildCommand: npm install && npx prisma generate && npx prisma db push --accept-data-loss && node prisma/seed.js
     startCommand: node src/server.js
     healthCheckPath: /api/health
     envVars:
