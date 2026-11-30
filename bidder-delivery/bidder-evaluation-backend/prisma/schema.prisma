@@ -37,6 +37,8 @@ model User {
   updatedAt    DateTime      @updatedAt
   reports      EvaluationReport[] @relation("ReportCreator")
   updatedDisclaimers DisclaimerConfig[] @relation("DisclaimerUpdater")
+
+  @@map("user")
 }
 
 model EvaluationReport {
@@ -60,6 +62,7 @@ model EvaluationReport {
 
   @@index([createdById, updatedAt])
   @@index([title])
+  @@map("evaluationreport")
 }
 
 model Bidder {
@@ -72,6 +75,7 @@ model Bidder {
 
   @@unique([reportId, sortOrder])
   @@index([reportId])
+  @@map("bidder")
 }
 
 model EvaluationDocument {
@@ -87,6 +91,7 @@ model EvaluationDocument {
 
   @@unique([reportId, sortOrder])
   @@index([reportId])
+  @@map("evaluationdocument")
 }
 
 model SubDocument {
@@ -99,6 +104,7 @@ model SubDocument {
 
   @@unique([documentId, sortOrder])
   @@index([documentId])
+  @@map("subdocument")
 }
 
 model EvaluationDetail {
@@ -119,6 +125,7 @@ model EvaluationDetail {
 
   @@index([reportId, bidderId, documentId])
   @@index([subDocumentId])
+  @@map("evaluationdetail")
 }
 
 model HeaderConfig {
@@ -131,6 +138,8 @@ model HeaderConfig {
   estimatedValue        String?
   additionalInformation String? @db.Text
   updatedAt             DateTime @updatedAt
+
+  @@map("headerconfig")
 }
 
 model DisclaimerConfig {
@@ -141,6 +150,8 @@ model DisclaimerConfig {
   updatedById      String?  @db.Char(36)
   updatedAt        DateTime @updatedAt
   updatedBy        User?    @relation("DisclaimerUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("disclaimerconfig")
 }
 
 
@@ -157,6 +168,7 @@ model Requirement {
 
   @@unique([reportId, sortOrder])
   @@index([reportId])
+  @@map("requirement")
 }
 
 model DocumentRequirement {
@@ -170,4 +182,5 @@ model DocumentRequirement {
   @@unique([documentId, requirementId])
   @@index([documentId])
   @@index([requirementId])
+  @@map("documentrequirement")
 }
