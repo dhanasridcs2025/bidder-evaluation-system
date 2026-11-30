@@ -13,7 +13,7 @@ function errorHandler(err, req, res, next) {
       status = 404; code = "RECORD_NOT_FOUND"; message = "The requested record was not found.";
     } else {
       status = 400; code = "DATABASE_CONSTRAINT";
-      message = "The request conflicts with database constraints.";
+      message = err.message || "The request conflicts with database constraints.";
     }
   }
   if (process.env.NODE_ENV !== "production" && status === 500) {
