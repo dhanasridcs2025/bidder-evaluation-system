@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airports Authority of India - Portal</title>
+    <!-- Optional runtime environment configuration for production -->
+    <script src="./env-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(8, 15, 28, .30), rgba(8, 15, 28, .48)), url('./assets/background.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Header with Navigation and Profile */
+        header.aai-header {
+            width: 100%;
+            height: 60px;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+
+        .header-left-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .header-left-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: rgba(249, 115, 22, 0.25);
+            border-color: rgba(249, 115, 22, 0.5);
+            color: #fed7aa;
+        }
+
+        .header-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-badge-pill {
+            background: rgba(147, 51, 234, 0.25);
+            border: 1px solid rgba(147, 51, 234, 0.4);
+            color: #d8b4fe;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .user-badge-pill {
+            background: rgba(59, 130, 246, 0.25);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #93c5fd;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .signout-nav-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .signout-nav-btn:hover {
+            background: rgba(239, 68, 68, 0.4);
+            color: #ffffff;
+        }
+
+        /* Main Workspace Container */
+        main.portal-workspace {
+            flex: 1;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .portals-grid {
+            width: 100%;
+            max-width: 380px;
+            display: grid;
+            grid-template-columns: minmax(0, 380px);
+            gap: 24px;
+            justify-items: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 22px 24px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+
+        .card-subtitle {
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 4px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 35px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(15, 23, 42, 0.58);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        input[type="date"] {
+            color-scheme: dark;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 62px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(15, 23, 42, 0.58);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11.5px;
+            resize: vertical;
+            outline: none;
+        }
+
+        .form-textarea[readonly] {
+            background: rgba(15, 23, 42, 0.3);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            min-height: 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #f87171;
+            margin-bottom: 6px;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 10px;
+        }
+
+        .btn-action {
+            height: 38px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-continue {
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        /* Transparent Content Panels */
+        .transparent-panel {
+            display: none;
+            width: 100%;
+            max-width: 560px;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            padding: 28px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .transparent-panel h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .transparent-panel p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 22px;
+        }
+
+        .dashboard-btn-row {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .dash-action-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .dash-action-btn:hover {
+            background: rgba(249, 115, 22, 0.3);
+        }
+
+        /* Form Cards Styling */
+        .eval-form-card {
+            display: none;
+            width: 100%;
+            max-width: 680px;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 16px;
+            padding: 20px 26px;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            text-align: left;
+            margin: auto;
+        }
+
+        .eval-main-heading {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .eval-main-subtext {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 14px;
+        }
+
+        .eval-sub-heading {
+            font-family: 'Outfit', sans-serif;
+            font-size: 13.5px;
+            font-weight: 700;
+            margin: 12px 0 8px 0;
+        }
+
+        .eval-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .document-setup-list { display: grid; gap: 12px; }
+        .document-setup-card { padding: 14px; border: 1px solid rgba(255,255,255,.22); border-radius: 10px; background: rgba(15,23,42,.24); }
+        .document-setup-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; color:#fff; }
+        .document-setup-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+        .document-requirement-list { display:grid; gap:7px; margin-bottom:8px; }
+        .document-requirement-row { display:flex; gap:7px; align-items:center; }
+        .document-requirement-row .form-input { min-width:0; }
+        .requirement-add-btn { margin-top:2px; }
+        .setup-main-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+        @media(max-width:700px) { .document-setup-fields { grid-template-columns:1fr; } }
+
+        .btn-build-table {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-build-table:hover {
+            background: rgba(249, 115, 22, 0.3);
+        }
+
+        /* Users Table Styling */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+
+        .users-table th,
+        .users-table td {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .users-table th {
+            background: rgba(15, 23, 42, 0.8);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+        }
+
+        .user-role-select {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 5px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 11.5px;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        .btn-remove-user {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-remove-user:hover {
+            background: rgba(239, 68, 68, 0.4);
+            color: #ffffff;
+        }
+
+        /* Evaluation Table Workspace */
+        .eval-table-container {
+            display: none;
+            width: 100%;
+            max-width: 1320px;
+            background: rgba(15, 23, 42, 0.70);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 18px;
+            padding: 26px 30px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+            max-height: 92vh;
+            overflow-y: auto;
+            margin: auto;
+        }
+
+        .table-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-title-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fed7aa;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .table-action-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .table-action-btn:hover {
+            background: rgba(249, 115, 22, 0.35);
+        }
+
+        .bidder-pills-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .bidder-pill-input {
+            background: rgba(147, 51, 234, 0.25);
+            border: 1px solid rgba(147, 51, 234, 0.4);
+            color: #d8b4fe;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bidder-pill-input input {
+            background: transparent;
+            border: none;
+            color: #d8b4fe;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            outline: none;
+            width: 100px;
+        }
+
+        .bidder-pill-input span {
+            cursor: pointer;
+            color: #fca5a5;
+        }
+
+        /* Custom Table Design */
+        .custom-eval-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .custom-eval-table th,
+        .custom-eval-table td {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 12px;
+            vertical-align: top;
+        }
+
+        .custom-eval-table th {
+            background: rgba(15, 23, 42, 0.9);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            text-align: center;
+            color: #ffffff;
+        }
+        /* Keep S.No, Document and Requirements fixed; only bidder columns scroll. */
+        #screenTableViewWrapper {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto !important;
+            overflow-y: visible;
+            position: relative;
+            isolation: isolate;
+        }
+        #dynamicEvalTable {
+            width: max-content;
+            min-width: 100%;
+            table-layout: fixed;
+        }
+
+        .table-header-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fed7aa;
+            text-align: center;
+            padding: 6px;
+            border-radius: 4px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .doc-cell-box {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 6px;
+        }
+
+        .doc-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+            margin-bottom: 6px;
+        }
+
+        .doc-input::placeholder,
+        .req-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .doc-sub-btn,
+        .doc-del-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+
+        .doc-del-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+
+        .subdoc-input-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .subdoc-input-field {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .subdoc-add-inline-btn {
+            background: rgba(249, 115, 22, 0.3);
+            border: 1px solid rgba(249, 115, 22, 0.5);
+            color: #fed7aa;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .subdoc-item {
+            margin-top: 5px;
+            padding-left: 8px;
+            border-left: 2px solid rgba(249, 115, 22, 0.6);
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .subdoc-item span:last-child {
+            cursor: pointer;
+            color: #fca5a5;
+            font-size: 10px;
+        }
+
+        .req-textarea {
+            width: 100%;
+            min-height: 75px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 8px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 11.5px;
+            outline: none;
+            resize: vertical;
+        }
+
+        .bidder-select {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 6px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 11.5px;
+            outline: none;
+            margin-bottom: 6px;
+            color-scheme: dark;
+        }
+
+        .bidder-remarks {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 6px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 11px;
+            outline: none;
+            resize: vertical;
+            min-height: 42px;
+        }
+
+        /* Saved Reports Area */
+        .saved-reports-area {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 16px;
+            padding: 24px;
+            color: #ffffff;
+            margin: auto;
+        }
+
+        .saved-report-item {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Custom Duplicate Bidder Confirmation Modal */
+        .custom-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-modal-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 24px 28px;
+            max-width: 440px;
+            width: 90%;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .custom-modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fed7aa;
+            margin-bottom: 10px;
+        }
+
+        .custom-modal-text {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .custom-modal-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-btn-cancel {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .modal-btn-cancel:hover {
+            background: rgba(239, 68, 68, 0.4);
+            color: #ffffff;
+        }
+
+        .modal-btn-continue {
+            background: rgba(34, 197, 94, 0.25);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            color: #86efac;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .modal-btn-continue:hover {
+            background: rgba(34, 197, 94, 0.45);
+            color: #ffffff;
+        }
+
+        /* Print / PDF Styling & Clean Header Structure */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 10mm 8mm 12mm 8mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                height: auto;
+                overflow: visible;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            header.aai-header,
+            .portal-workspace>div:not(#evalTableArea),
+            .table-top-bar,
+            .bidder-pills-row,
+            .doc-sub-btn,
+            .doc-del-btn,
+            .subdoc-input-row,
+            #screenTableViewWrapper,
+            .custom-modal-overlay {
+                display: none !important;
+            }
+
+            .eval-table-container {
+                display: block !important;
+                background: #ffffff !important;
+                border: none !important;
+                box-shadow: none !important;
+                max-height: none !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            #printChunksContainer {
+                display: block !important;
+            }
+
+            .print-chunk-page {
+                position: relative;
+                page-break-after: always;
+                break-after: page;
+                padding-bottom: 24px;
+            }
+
+            .print-chunk-page:last-child {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            /* Clean PDF Header Block */
+            .pdf-header-block {
+                text-align: center;
+                margin-top: 0px;
+                margin-bottom: 8px;
+                font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+            }
+
+            .pdf-h1 {
+                font-size: 14px;
+                font-weight: 700;
+                color: #000000;
+                margin-bottom: 2px;
+            }
+
+            .pdf-h2 {
+                font-size: 12px;
+                font-weight: 600;
+                color: #000000;
+                margin-bottom: 2px;
+            }
+
+            .pdf-h3 {
+                font-size: 11px;
+                font-weight: 600;
+                color: #000000;
+                margin-bottom: 2px;
+            }
+
+            .pdf-h4 {
+                font-size: 10px;
+                font-weight: 600;
+                color: #000000;
+            }
+
+            .print-chunk-page table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .print-chunk-page thead {
+                display: table-header-group;
+            }
+
+            .print-chunk-page tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .print-chunk-page th,
+            .print-chunk-page td {
+                border: 1px solid #000000 !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+                font-size: 9px;
+                padding: 3.5px 5px;
+                line-height: 1.25;
+            }
+
+            .print-chunk-page th {
+                background: #f1f5f9 !important;
+                text-align: center;
+            }
+
+            /* Final Page Declaration Statement fixed at footer */
+            .pdf-declaration-box {
+                margin-top: 12px;
+                font-size: 10.5px;
+                font-weight: 600;
+                color: #000000;
+                line-height: 1.4;
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                text-align: left;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 780px) {
+            body {
+                height: auto;
+                overflow-y: auto;
+            }
+
+            .portals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .count-input { color: #fff !important; caret-color: #fff; }
+        .count-input:focus { border-color: #fb923c; box-shadow: 0 0 0 2px rgba(251,146,60,.18); }
+        #screenTableViewWrapper { max-width: 100%; overflow-x: auto !important; overflow-y: visible; position: relative; }
+        #dynamicEvalTable { min-width: max-content; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+        #dynamicEvalTable th, #dynamicEvalTable td { min-width: 190px; }
+        #dynamicEvalTable thead th { position: sticky; top: 0; z-index: 5; }
+        .bidder-pill-input { flex: 0 0 170px; min-width: 170px; }
+        .bidder-pill-input input { width: 125px; }
+        .subdocs-requirements-list { margin-top: 6px; }
+        .saved-report-item { gap: 10px; }
+        .saved-report-item > div:first-child { flex: 1; min-width: 160px; }
+        .danger-action-btn { background: rgba(220,38,38,.22) !important; border-color: rgba(248,113,113,.55) !important; }
+        @media print { @page { size: A4 landscape; margin: 10mm; } }
+
+.requirements-manager {
+    margin: 18px 0;
+    padding: 16px;
+    background: #f7f9fc;
+    border: 1px solid #d9e0ea;
+    border-radius: 8px;
+}
+
+.requirements-manager h3 {
+    margin: 0 0 12px;
+    color: #26364a;
+}
+
+.requirement-add-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.requirement-add-row input {
+    flex: 1;
+    min-width: 220px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+.requirement-add-row button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 5px;
+    background: #173f70;
+    color: white;
+    cursor: pointer;
+}
+
+.requirement-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    margin-top: 7px;
+    background: white;
+    border: 1px solid #e0e5ec;
+    border-radius: 5px;
+}
+
+.requirement-item button {
+    color: #b42318;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.document-requirement-select {
+    width: 100%;
+    min-height: 100px;
+    padding: 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+    
+        /* FINAL EVALUATION TABLE LAYOUT FIX
+           One horizontal scroller; first three columns stay fixed. */
+        .eval-table-container {
+            max-height: none !important;
+            overflow: visible !important;
+            min-width: 0;
+        }
+        #screenTableViewWrapper {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            position: relative;
+            isolation: isolate;
+            overscroll-behavior-x: contain;
+            scrollbar-gutter: stable;
+        }
+        #dynamicEvalTable {
+            border-collapse: separate !important;
+            border-spacing: 0;
+            table-layout: fixed !important;
+            width: max-content !important;
+            min-width: 100%;
+        }
+        #dynamicEvalTable th,
+        #dynamicEvalTable td {
+            box-sizing: border-box;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        #dynamicEvalTable thead th { position: sticky; top: 0; z-index: 8; }
+        #dynamicEvalTable input,
+        #dynamicEvalTable select,
+        #dynamicEvalTable textarea {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+        #dynamicEvalTable td button { max-width: 100%; white-space: normal; }
+        .bidder-pills-row { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+
+        /* FINAL: horizontal movement is confined to the bidder area visually.
+           The first three columns remain pinned while the table's bidder columns move. */
+        #screenTableViewWrapper.bidder-horizontal-scroll {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            position: relative !important;
+            isolation: isolate;
+            overscroll-behavior-x: contain;
+            scrollbar-gutter: stable;
+        }
+        #dynamicEvalTable {
+            table-layout: fixed !important;
+            width: max-content !important;
+            min-width: 100% !important;
+            border-collapse: separate !important;
+            border-spacing: 0;
+        }
+        #dynamicEvalTable thead th { position: sticky; top: 0; z-index: 8; }
+        #dynamicEvalTable td { box-sizing: border-box; }
+        .eval-table-container { overflow: visible !important; max-height: none !important; }
+        .requirement-entry-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+        .requirement-entry-row .requirement-inline-input { flex: 1 1 150px; min-width: 0; width: 100%; }
+        .requirement-entry-row .doc-del-btn { flex: 0 0 auto; }
+
+
+/* === AUTHORITATIVE EVALUATION GRID: fixed identity columns, bidder-only movement === */
+#evalTableArea { width:100%; min-width:0; overflow:visible !important; max-height:none !important; }
+#screenTableViewWrapper.bidder-horizontal-scroll {
+  display:block !important; width:100% !important; max-width:100% !important;
+  min-width:0 !important; overflow-x:auto !important; overflow-y:hidden !important;
+  position:relative !important; isolation:isolate; overscroll-behavior-x:contain;
+}
+#dynamicEvalTable {
+  table-layout:fixed !important; width:max-content !important; min-width:100% !important;
+  border-collapse:separate !important; border-spacing:0;
+}
+#dynamicEvalTable th, #dynamicEvalTable td {
+  box-sizing:border-box !important; min-width:0; overflow-wrap:anywhere; vertical-align:middle;
+}
+#dynamicEvalTable thead th { position:sticky !important; top:0 !important; z-index:8; }
+#dynamicEvalTable input, #dynamicEvalTable select, #dynamicEvalTable textarea {
+  box-sizing:border-box !important; width:100%; max-width:100%; min-width:0;
+}
+#dynamicEvalTable .doc-cell-box, #dynamicEvalTable .requirement-entry-row { min-width:0; max-width:100%; }
+#dynamicEvalTable .requirement-entry-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#dynamicEvalTable .requirement-entry-row .requirement-inline-input { flex:1 1 130px; min-width:0; }
+#dynamicEvalTable .requirement-entry-row button { flex:0 0 auto; }
+
+
+/* FINAL ROWSPAN-SAFE TABLE LAYOUT.
+   Do not use nth-child for sticky columns: rowspans change each row's physical
+   child indexes. Explicit classes keep the logical columns aligned. */
+#evalTableArea { width:100%; min-width:0; overflow:visible !important; max-height:none !important; }
+#screenTableViewWrapper.bidder-horizontal-scroll {
+  display:block !important; width:100% !important; max-width:100% !important; min-width:0 !important;
+  overflow-x:auto !important; overflow-y:hidden !important; position:relative !important;
+  isolation:isolate; overscroll-behavior-x:contain;
+}
+#dynamicEvalTable {
+  table-layout:fixed !important; width:max-content !important; min-width:100% !important;
+  border-collapse:separate !important; border-spacing:0;
+}
+#dynamicEvalTable th, #dynamicEvalTable td {
+  box-sizing:border-box !important; min-width:0; overflow-wrap:anywhere; vertical-align:middle;
+}
+#dynamicEvalTable .sno-cell {
+  position:sticky !important; left:0 !important; width:55px !important; min-width:55px !important; max-width:55px !important;
+  z-index:6; background:#17243a !important; text-align:center; font-weight:700;
+}
+#dynamicEvalTable .document-cell {
+  position:sticky !important; left:55px !important; width:210px !important; min-width:210px !important; max-width:210px !important;
+  z-index:6; background:#1b2b43 !important;
+}
+#dynamicEvalTable .requirement-cell {
+  position:sticky !important; left:265px !important; width:280px !important; min-width:280px !important; max-width:280px !important;
+  z-index:6; background:#20324b !important; box-shadow:5px 0 7px rgba(0,0,0,.22);
+}
+#dynamicEvalTable .bidder-cell {
+  position:static !important; width:230px !important; min-width:230px !important; max-width:230px !important;
+}
+#dynamicEvalTable thead th { position:sticky !important; top:0 !important; z-index:8; }
+#dynamicEvalTable thead .sno-cell, #dynamicEvalTable thead .document-cell, #dynamicEvalTable thead .requirement-cell { z-index:10; }
+#dynamicEvalTable .doc-cell-box, #dynamicEvalTable .requirement-entry-row { min-width:0; max-width:100%; }
+#dynamicEvalTable .requirement-entry-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#dynamicEvalTable .requirement-entry-row .requirement-inline-input { flex:1 1 130px; min-width:0; width:100%; }
+#dynamicEvalTable input, #dynamicEvalTable select, #dynamicEvalTable textarea { box-sizing:border-box !important; max-width:100%; min-width:0; }
+#dynamicEvalTable .doc-cell-box > input { width:100%; }
+#dynamicEvalTable .requirement-entry-row button { flex:0 0 auto; }
+#dynamicEvalTable td { height:auto; }
+
+
+/* FINAL FIX: use semantic cell classes only. nth-child is unsafe with rowspan. */
+#screenTableViewWrapper.bidder-horizontal-scroll {
+  display:block !important; width:100% !important; max-width:100% !important; min-width:0 !important;
+  overflow-x:auto !important; overflow-y:hidden !important; position:relative !important;
+  isolation:isolate; overscroll-behavior-x:contain;
+}
+#dynamicEvalTable {
+  width:max-content !important; min-width:100% !important; table-layout:fixed !important;
+  border-collapse:separate !important; border-spacing:0 !important;
+}
+#dynamicEvalTable th, #dynamicEvalTable td {
+  box-sizing:border-box !important; vertical-align:middle; overflow-wrap:anywhere;
+}
+#dynamicEvalTable .sno-cell {
+  position:sticky !important; left:0 !important; width:55px !important; min-width:55px !important; max-width:55px !important;
+  z-index:6 !important; background:#17243a !important; text-align:center;
+}
+#dynamicEvalTable .document-cell {
+  position:sticky !important; left:55px !important; width:210px !important; min-width:210px !important; max-width:210px !important;
+  z-index:6 !important; background:#1b2b43 !important;
+}
+#dynamicEvalTable .requirement-cell {
+  position:sticky !important; left:265px !important; width:280px !important; min-width:280px !important; max-width:280px !important;
+  z-index:6 !important; background:#20324b !important; box-shadow:5px 0 7px rgba(0,0,0,.22);
+}
+#dynamicEvalTable .bidder-cell {
+  position:static !important; width:230px !important; min-width:230px !important; max-width:230px !important;
+  z-index:1 !important;
+}
+#dynamicEvalTable thead th { position:sticky !important; top:0 !important; z-index:8 !important; }
+#dynamicEvalTable thead .sno-cell, #dynamicEvalTable thead .document-cell, #dynamicEvalTable thead .requirement-cell { z-index:10 !important; }
+#dynamicEvalTable .doc-cell-box, #dynamicEvalTable .requirement-entry-row { box-sizing:border-box; min-width:0; max-width:100%; }
+#dynamicEvalTable .requirement-entry-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#dynamicEvalTable .requirement-entry-row .requirement-inline-input { flex:1 1 130px; width:100%; min-width:0; max-width:100%; }
+#dynamicEvalTable input, #dynamicEvalTable select, #dynamicEvalTable textarea { box-sizing:border-box !important; min-width:0; max-width:100%; }
+#dynamicEvalTable .doc-cell-box > input { width:100%; }
+
+/* Duplicate bidder popup */
+.duplicate-popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.duplicate-popup-overlay.show {
+    display: flex;
+}
+
+.duplicate-popup {
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    animation: popupAppear 0.2s ease-out;
+}
+
+.duplicate-popup-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #fff3cd;
+    color: #d18b00;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.duplicate-popup h3 {
+    margin: 0 0 10px;
+    color: #29243b;
+    font-size: 20px;
+}
+
+.duplicate-popup p {
+    margin: 0 0 22px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.duplicate-popup button {
+    border: none;
+    background: #6c4bb6;
+    color: white;
+    padding: 10px 30px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.duplicate-popup button:hover {
+    background: #56379b;
+}
+
+@keyframes popupAppear {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+
+        /* Login-only visual refresh */
+        .portal-workspace {
+            position: relative;
+            min-height: calc(100vh - 0px);
+            padding: 44px 20px;
+            isolation: isolate;
+        }
+        .portal-workspace::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 42%, rgba(15, 23, 42, .12), rgba(2, 6, 23, .48));
+        }
+        #portalsGrid {
+            max-width: 440px;
+            width: min(100%, 440px);
+            display: block;
+        }
+        #portalsGrid .login-card {
+            max-width: none;
+            padding: 38px 40px 34px;
+            border: 1px solid rgba(255,255,255,.38);
+            border-radius: 22px;
+            background: linear-gradient(145deg, rgba(15,23,42,.88), rgba(30,41,59,.78));
+            box-shadow: 0 28px 80px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.12);
+            text-align: center;
+        }
+        .login-brand-mark {
+            width: 62px; height: 62px; margin: 0 auto 15px;
+            display: grid; place-items: center; border-radius: 18px;
+            color: #fff; font: 700 19px 'Outfit', sans-serif; letter-spacing: 1px;
+            background: linear-gradient(135deg, #f97316, #c2410c);
+            border: 1px solid rgba(255,255,255,.38);
+            box-shadow: 0 10px 24px rgba(249,115,22,.28);
+        }
+        .login-eyebrow {
+            margin-bottom: 8px; color: #fdba74; font-size: 10px;
+            font-weight: 700; letter-spacing: 2px;
+        }
+        #portalsGrid .card-title { font-size: 28px; line-height: 1.2; margin-bottom: 8px; }
+        #portalsGrid .card-subtitle { font-size: 13px; line-height: 1.6; margin-bottom: 28px; color: rgba(226,232,240,.82); }
+        #portalsGrid .form-group { margin-bottom: 19px; text-align: left; }
+        #portalsGrid .form-label { display: block; margin-bottom: 8px; font-size: 12px; color: #e2e8f0; font-weight: 700; }
+        #portalsGrid .form-input {
+            width: 100%; min-height: 48px; padding: 12px 14px;
+            border: 1px solid rgba(203,213,225,.35); border-radius: 10px;
+            background: rgba(15,23,42,.58); color: #fff; font-size: 13px;
+            transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+        #portalsGrid .form-input::placeholder { color: rgba(203,213,225,.55); }
+        #portalsGrid .form-input:focus { outline: none; border-color: #fb923c; background: rgba(15,23,42,.82); box-shadow: 0 0 0 3px rgba(249,115,22,.18); }
+        #portalsGrid .btn-row { display: flex; gap: 12px; margin-top: 22px; }
+        #portalsGrid .btn-row .btn-action { min-height: 46px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+        #portalsGrid .btn-continue { flex: 1; box-shadow: 0 8px 20px rgba(249,115,22,.2); }
+        #portalsGrid .btn-cancel { min-width: 92px; }
+        #portalsGrid .error-msg { text-align: left; }
+        @media (max-width: 520px) {
+            .portal-workspace { padding: 24px 16px; }
+            #portalsGrid .login-card { padding: 30px 22px 26px; border-radius: 18px; }
+            #portalsGrid .card-title { font-size: 25px; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Header (Appears only after successful login) -->
+    <header class="aai-header" id="appHeader">
+        <nav class="header-left-nav" id="headerNavContainer">
+            <button type="button" class="nav-btn active" id="dashNavBtn">Dashboard</button>
+            <button type="button" class="nav-btn" id="createEvalNavBtn">Create evaluation</button>
+            <button type="button" class="nav-btn" id="evalTableNavBtn">Evaluation table</button>
+            <button type="button" class="nav-btn" id="savedReportsNavBtn">Saved reports</button>
+            <!-- Admin-only extra buttons -->
+            <button type="button" class="nav-btn admin-only-tab" id="headerConfigNavBtn">Header config</button>
+            <button type="button" class="nav-btn admin-only-tab" id="disclaimerConfigNavBtn">Declaration config</button>
+        </nav>
+        <div class="header-right-controls">
+            <span class="admin-badge-pill" id="userRoleBadge">admin (Admin)</span>
+            <button type="button" class="signout-nav-btn" id="signOutBtn">Sign out</button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="portal-workspace">
+
+        <!-- Single Login Page for Admin and User -->
+        <div class="portals-grid" id="portalsGrid">
+            <article class="login-card">
+                <h2 class="card-title">Login</h2>
+                <form id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label class="form-label" for="loginEmail">Email address</label>
+                        <input class="form-input" type="email" id="loginEmail"
+                            placeholder="Enter your registered email" autocomplete="username" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Password</label>
+                        <input class="form-input" type="password" id="loginPassword"
+                            placeholder="Enter your password" autocomplete="current-password" required />
+                    </div>
+                    <div class="error-msg" id="loginError"></div>
+                    <div class="btn-row">
+                        <button type="button" class="btn-action btn-cancel" id="loginCancelBtn">Clear</button>
+                        <button type="submit" class="btn-action btn-continue">Login</button>
+                    </div>
+                </form>
+            </article>
+        </div>
+
+        <!-- Dashboard Content Area -->
+        <div class="transparent-panel" id="dashboardArea">
+            <h3 id="welcomeHeading">Welcome admin</h3>
+            <p><span id="reportCountBadge">0</span> saved report(s). Start a new evaluation or reopen a saved one</p>
+            <div class="dashboard-btn-row" id="dashboardBtnRow">
+                <button type="button" class="dash-action-btn" id="newEvalBtn">New Evaluation</button>
+                <button type="button" class="dash-action-btn" id="savedReportsBtn">Saved Reports</button>
+            </div>
+        </div>
+
+        <!-- Create Evaluation Form Card -->
+        <div class="eval-form-card" id="createEvalArea">
+            <h3 class="eval-main-heading">Create evaluation</h3>
+            <form id="evaluationSetupForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="pdfTitle">PDF TITLE / PURPOSE</label>
+                    <input class="form-input" type="text" id="pdfTitle"
+                        value="Preliminary Technical Evaluation of SITC of CCTV System at Operation Offices Complex, RHQ-SR," />
+                </div>
+                <div class="eval-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="numDocs">NUMBER OF DOCUMENTS</label>
+                        <input class="form-input count-input" type="number" min="1" max="100" id="numDocs" value="4" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="numBidders">NUMBER OF BIDDERS</label>
+                        <input class="form-input count-input" type="number" min="1" max="30" id="numBidders" value="3" />
+                    </div>
+                </div>
+                <p class="form-hint">Document names, requirements and bidder details will be entered directly in the Evaluation Table.</p>
+                <h4 class="eval-sub-heading">Header details</h4>
+                <div class="eval-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="organisation">ORGANISATION</label>
+                        <input class="form-input" type="text" id="organisation" value="Airports Authority of India" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="department">DEPARTMENT</label>
+                        <input class="form-input" type="text" id="department"
+                            value="Department of Information Technology" />
+                    </div>
+                </div>
+                <div class="eval-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="tenderBidNo">TENDER / GeM BID NO.</label>
+                        <input class="form-input" type="text" id="tenderBidNo" value="GEM/2026/B/8083094" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="evalDate">DATE</label>
+                        <input class="form-input" type="date" id="evalDate" value="2026-09-25" />
+                    </div>
+                </div>
+                <div class="eval-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="estimatedValue">ESTIMATED VALUE</label>
+                        <input class="form-input" type="text" id="estimatedValue" value="Rs. 27,81,366/-" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="finalDisclaimer">FINAL PAGE DECLARATION STATEMENT (Configured via
+                        Declaration Config)</label>
+                    <textarea class="form-textarea" id="finalDisclaimer"
+                        readonly>The Technical Evaluation Committee declares that, they have no conflict of interest with any of the bidders in this tender.</textarea>
+                </div>
+                <button type="submit" class="btn-build-table">Build table</button>
+            </form>
+        </div>
+
+        <!-- Header Config Area -->
+        <div class="eval-form-card" id="headerConfigArea">
+            <h3 class="eval-main-heading">Default header</h3>
+            <p class="eval-main-subtext">Applied to new evaluations.</p>
+            <form id="headerConfigForm" novalidate>
+                <div class="eval-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="cfgOrg">ORGANISATION</label>
+                        <input class="form-input" type="text" id="cfgOrg" value="Airports Authority of India" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="cfgDept">DEPARTMENT</label>
+                        <input class="form-input" type="text" id="cfgDept"
+                            value="Department of Information Technology" />
+                    </div>
+                </div>
+                <div class="eval-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="cfgTender">TENDER / GeM BID NO.</label>
+                        <input class="form-input" type="text" id="cfgTender" value="GEM/2026/B/8083094" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="cfgDate">DATE</label>
+                        <input class="form-input" type="date" id="cfgDate" value="2026-09-25" />
+                    </div>
+                </div>
+                <div class="eval-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="cfgVal">ESTIMATED VALUE</label>
+                        <input class="form-input" type="text" id="cfgVal" value="Rs. 27,81,366/-" />
+                    </div>
+                </div>
+                <button type="button" class="btn-build-table" id="saveHeaderBtn">Save header</button>
+            </form>
+        </div>
+
+        <!-- Declaration Config Area -->
+        <div class="eval-form-card" id="disclaimerConfigArea">
+            <h3 class="eval-main-heading">Default declaration</h3>
+            <div class="form-group" style="margin-top: 10px;">
+                <textarea class="form-textarea" id="cfgDisclaimer"
+                    style="min-height: 90px;">The Technical Evaluation Committee declares that, they have no conflict of interest with any of the bidders in this tender.</textarea>
+            </div>
+            <button type="button" class="btn-build-table" id="saveDisclaimerBtn">Save declaration</button>
+        </div>
+
+        <!-- Evaluation Table Workspace -->
+        <div class="eval-table-container" id="evalTableArea">
+            <div class="table-top-bar">
+                <div class="table-title-box" id="displayTitleBox">Comparative Technical Evaluation</div>
+                <div class="table-actions">
+                    <button type="button" class="table-action-btn" id="evaluationBackBtn">← Back</button>
+                    <button type="button" class="table-action-btn" id="addDocBtn">+ Add document under same S.No</button>
+                    <button type="button" class="table-action-btn" id="addSerialGroupBtn">+ Add new S.No</button>
+                    <button type="button" class="table-action-btn" id="addBidderBtn">+ Bidder</button>
+                    <button type="button" class="table-action-btn" id="saveReportBtn">Save report</button>
+                    <button type="button" class="table-action-btn" id="previewPdfBtn">Preview PDF</button>
+                </div>
+            </div>
+
+            <div class="bidder-pills-row" id="bidderPillsContainer"></div>
+
+            <p class="form-hint" style="margin:0 0 12px;">Enter document names and requirements directly in the table. Use + Requirement inside a document to add requirement rows.</p>
+
+            <!-- Screen interactive table view -->
+            <div id="screenTableViewWrapper" class="bidder-horizontal-scroll">
+                <table class="custom-eval-table" id="dynamicEvalTable">
+                    <thead>
+                        <tr id="tableHeaderRow">
+                            <th style="width: 50px;">S.No</th>
+                            <th style="width: 200px;">Documents</th>
+                            <th style="width: 280px;">Requirements</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBodyRows"></tbody>
+                </table>
+            </div>
+
+            <!-- Print/PDF chunked pages container -->
+            <div id="printChunksContainer" style="display: none;"></div>
+        </div>
+
+        <!-- Saved Reports Area -->
+        <div class="saved-reports-area" id="savedReportsArea">
+            <h3>Saved Reports</h3>
+            <p>Access and review your previously saved evaluation reports.</p>
+            <div id="savedReportsList">
+                <p style="color: rgba(255,255,255,0.6); font-size: 13px;">No reports saved yet.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Custom Duplicate Bidder Confirmation Modal -->
+    <div class="custom-modal-overlay" id="duplicateBidderModal">
+        <div class="custom-modal-card">
+            <h3 class="custom-modal-title">Duplicate Bidder Names Detected</h3>
+            <p class="custom-modal-text" id="duplicateModalMsg">Both bidder names are same. Shall I continue?</p>
+            <div class="custom-modal-btns">
+                <button type="button" class="modal-btn-cancel" id="modalCancelBtn">Cancel</button>
+                <button type="button" class="modal-btn-continue" id="modalContinueBtn">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const portalsGrid = document.getElementById('portalsGrid');
+        const appHeader = document.getElementById('appHeader');
+        const dashboardArea = document.getElementById('dashboardArea');
+        const createEvalArea = document.getElementById('createEvalArea');
+        const headerConfigArea = document.getElementById('headerConfigArea');
+        const disclaimerConfigArea = document.getElementById('disclaimerConfigArea');
+        const evalTableArea = document.getElementById('evalTableArea');
+        const savedReportsArea = document.getElementById('savedReportsArea');
+
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const dashNavBtn = document.getElementById('dashNavBtn');
+        const createEvalNavBtn = document.getElementById('createEvalNavBtn');
+        const evalTableNavBtn = document.getElementById('evalTableNavBtn');
+        const savedReportsNavBtn = document.getElementById('savedReportsNavBtn');
+        const headerConfigNavBtn = document.getElementById('headerConfigNavBtn');
+        const disclaimerConfigNavBtn = document.getElementById('disclaimerConfigNavBtn');
+
+        const duplicateBidderModal = document.getElementById('duplicateBidderModal');
+        const duplicateModalMsg = document.getElementById('duplicateModalMsg');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalContinueBtn = document.getElementById('modalContinueBtn');
+
+        let lastCheckedDuplicateKey = "";
+
+        let currentUserRole = 'admin'; // 'admin' or 'user'
+        let biddersCount = 3;
+        let biddersNames = ["", "", ""];
+        let requirementsList = [];
+let nextRequirementId = 1;
+        let documentsList = [
+            { id: 1, name: "", placeholderName: "Document 1", serialNumber: 1, requirementIds: [1], evaluations: {} }
+        ];
+
+        
+
+        let savedReports = [];
+        // Support dynamic configuration for production deployment:
+        // Priority: window.__ENV__.API_BASE_URL -> localStorage('API_BASE_URL') -> default origin
+        const API_BASE_URL = (window.__ENV__ && window.__ENV__.API_BASE_URL)
+            || localStorage.getItem('API_BASE_URL')
+            || (window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1')
+                ? 'http://localhost:5000/api'
+                : `${window.location.origin}/api`);
+        let authToken = '';
+        let loggedInUser = null;
+        let currentReportId = null;
+
+        async function apiRequest(path, options = {}) {
+            const headers = { ...(options.headers || {}) };
+            if (authToken) headers.Authorization = `Bearer ${authToken}`;
+            if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+            const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+            const contentType = response.headers.get('content-type') || '';
+            if (!response.ok) {
+                let message = `Request failed (${response.status})`;
+                if (contentType.includes('application/json')) {
+                    const data = await response.json();
+                    message = data?.error?.message || message;
+                }
+                throw new Error(message);
+            }
+            if (contentType.includes('application/pdf')) return response.blob();
+            return response.json();
+        }
+
+
+function getReportPayload() {
+    const bidders = biddersNames.map((name, sortOrder) => ({
+        name: name.trim() || `Bidder ${sortOrder + 1}`,
+        sortOrder
+    }));
+
+    // Save only requirements that have a name
+const validRequirements = requirementsList.filter(
+    req => req.name && req.name.trim() !== ''
+);
+
+const requirements = validRequirements.map((req, sortOrder) => ({
+    name: req.name.trim(),
+    sortOrder
+}));
+
+    // Save documents and their linked requirement positions
+    const documents = documentsList.map((doc, sortOrder) => ({
+        name: doc.name.trim() || doc.placeholderName || `Document ${sortOrder + 1}`,
+        sortOrder,
+        serialNumber: Number(doc.serialNumber) || 1,
+        requirementOrders: (doc.requirementIds || [])
+    .map(id => validRequirements.findIndex(
+        req => String(req.id) === String(id)
+    ))
+    .filter(index => index !== -1)
+    }));
+
+    // Save one evaluation per bidder per document
+    const evaluations = [];
+
+    documentsList.forEach((doc, documentOrder) => {
+        bidders.forEach((bidder, bidderOrder) => {
+            const evaluation = doc.evaluations?.[bidderOrder] || {};
+
+            const statusMap = {
+                "Submitted": "SUBMITTED",
+                "Not Submitted": "NOT_SUBMITTED",
+                "Partially Submitted": "PARTIALLY_SUBMITTED",
+                "Improperly Submitted": "IMPROPERLY_SUBMITTED",
+                "Not Properly Submitted": "NOT_PROPERLY_SUBMITTED",
+                "Custom": "CUSTOM"
+            };
+
+            const status = statusMap[evaluation.status] || null;
+            const remarks = evaluation.remarks?.trim() || null;
+
+            if (status || remarks) {
+                evaluations.push({
+                    bidderId: `order:${bidderOrder}`,
+                    documentId: `order:${documentOrder}`,
+                    status,
+                    customStatus: status === "CUSTOM"
+                        ? evaluation.customStatus || "Custom"
+                        : null,
+                    remarks
+                });
+            }
+        });
+    });
+
+    const dateValue = document.getElementById('evalDate').value;
+
+    return {
+        title: document.getElementById('displayTitleBox').textContent.trim()
+            || 'Comparative Technical Evaluation',
+
+        purpose: document.getElementById('pdfTitle').value.trim() || null,
+
+        evaluationDate: dateValue
+            ? `${dateValue}T00:00:00.000Z`
+            : null,
+
+        tenderBidNumber: document.getElementById('tenderBidNo').value.trim() || null,
+
+        estimatedValue: document.getElementById('estimatedValue').value.trim() || null,
+
+        additionalHeader:
+            `${document.getElementById('organisation').value.trim()} | ${document.getElementById('department').value.trim()}`,
+
+        bidders,
+        requirements,
+        documents,
+        evaluations,
+
+        declarationText:
+            document.getElementById('finalDisclaimer')?.value?.trim() || null
+    };
+}
+
+
+        async function refreshSavedReports() {
+            const result = await apiRequest('/reports');
+            savedReports = result.data || [];
+            document.getElementById('reportCountBadge').textContent = savedReports.length;
+            const container = document.getElementById('savedReportsList');
+            if (!savedReports.length) {
+                container.innerHTML = '<p style="color: rgba(255,255,255,0.6); font-size: 13px;">No reports saved yet.</p>';
+                return;
+            }
+            container.innerHTML = '';
+            savedReports.forEach(report => {
+                const item = document.createElement('div');
+                item.className = 'saved-report-item';
+                const info = document.createElement('div');
+                const title = document.createElement('strong');
+                title.textContent = report.title;
+                const meta = document.createElement('div');
+                meta.style.cssText = 'font-size: 11.5px; color: rgba(255,255,255,0.7);';
+                meta.textContent = `Updated: ${new Date(report.updatedAt).toLocaleDateString()} | Bidders: ${report._count?.bidders ?? '-'} | Documents: ${report._count?.documents ?? '-'}`;
+                info.append(title, meta);
+                const openBtn = document.createElement('button');
+                openBtn.type = 'button';
+                openBtn.className = 'table-action-btn';
+                openBtn.textContent = 'Open';
+                openBtn.addEventListener('click', () => loadReport(report.id));
+                const pdfBtn = document.createElement('button');
+                pdfBtn.type = 'button';
+                pdfBtn.className = 'table-action-btn';
+                pdfBtn.textContent = 'PDF';
+                pdfBtn.addEventListener('click', () => openReportPdf(report.id));
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'table-action-btn danger-action-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', async () => {
+                    if (!confirm(`Delete the saved report “${report.title}”? This cannot be undone.`)) return;
+                    try {
+                        await apiRequest(`/reports/${report.id}`, { method: 'DELETE' });
+                        if (currentReportId === report.id) currentReportId = null;
+                        await refreshSavedReports();
+                        alert('Saved report deleted from the database.');
+                    } catch (error) { alert(`Unable to delete report: ${error.message}`); }
+                });
+                item.append(info, openBtn, pdfBtn, deleteBtn);
+                container.appendChild(item);
+            });
+        }
+
+        function legacyNamesIndex(name) {
+            const names = [...new Set((window.__legacyRequirementNames || []))];
+            return names.indexOf(name);
+        }
+
+
+async function loadReport(reportId) {
+    try {
+        const result = await apiRequest(`/reports/${reportId}`);
+        const report = result.data;
+
+        currentReportId = report.id;
+
+        document.getElementById('pdfTitle').value =
+            report.purpose || report.title;
+
+        document.getElementById('displayTitleBox').textContent =
+            report.title;
+
+        if (report.disclaimerSnapshot?.message) {
+            document.getElementById('finalDisclaimer').value =
+                report.disclaimerSnapshot.message;
+        }
+
+        document.getElementById('tenderBidNo').value =
+            report.tenderBidNumber || '';
+
+        document.getElementById('estimatedValue').value =
+            report.estimatedValue || '';
+
+        document.getElementById('evalDate').value =
+            report.evaluationDate
+                ? report.evaluationDate.slice(0, 10)
+                : '';
+
+        const headerParts = (report.additionalHeader || '').split(' | ');
+
+        document.getElementById('organisation').value =
+            headerParts[0] || '';
+
+        document.getElementById('department').value =
+            headerParts[1] || '';
+
+        // Restore bidders
+        biddersNames = report.bidders
+            .sort((a, b) => a.sortOrder - b.sortOrder)
+            .map(bidder => bidder.name);
+
+        biddersCount = biddersNames.length;
+
+        // Restore independent requirements
+        requirementsList = (report.requirements || [])
+            .sort((a, b) => a.sortOrder - b.sortOrder)
+            .map((requirement, index) => ({
+                id: index + 1,
+                name: requirement.name,
+                backendId: requirement.id
+            }));
+
+        nextRequirementId = requirementsList.length + 1;
+
+        // Restore documents and their requirement links
+        documentsList = report.documents
+            .sort((a, b) => a.sortOrder - b.sortOrder)
+            .map((doc, index) => ({
+                id: index + 1,
+                name: doc.name,
+                placeholderName: `Document ${index + 1}`,
+                backendId: doc.id,
+                serialNumber: Number(doc.serialNumber) || 1,
+
+                requirementIds: (doc.requirementLinks || [])
+                    .map(link => {
+                        const requirementIndex = requirementsList.findIndex(
+                            req => req.backendId === link.requirementId
+                        );
+
+                        return requirementIndex >= 0
+                            ? requirementsList[requirementIndex].id
+                            : null;
+                    })
+                    .filter(id => id !== null),
+
+                evaluations: {}
+            }));
+
+        // Restore bidder-wise document evaluations
+        const statusLabels = {
+            SUBMITTED: "Submitted",
+            NOT_SUBMITTED: "Not Submitted",
+            PARTIALLY_SUBMITTED: "Partially Submitted",
+            IMPROPERLY_SUBMITTED: "Improperly Submitted",
+            NOT_PROPERLY_SUBMITTED: "Not Properly Submitted",
+            CUSTOM: "Custom"
+        };
+
+        (report.evaluations || []).forEach(evaluation => {
+            const documentIndex = documentsList.findIndex(
+                doc => doc.backendId === evaluation.documentId
+            );
+
+            const bidderIndex = report.bidders.findIndex(
+                bidder => bidder.id === evaluation.bidderId
+            );
+
+            if (documentIndex === -1 || bidderIndex === -1) return;
+
+            documentsList[documentIndex].evaluations[bidderIndex] = {
+                status: statusLabels[evaluation.status] || "select",
+                customStatus: evaluation.customStatus || "",
+                remarks: evaluation.remarks || ""
+            };
+        });
+
+       // Render all restored saved-report data
+renderRequirementsEditor();
+renderTable();
+
+// Open the evaluation table only after restoring the data
+evalTableNavBtn.click();
+
+// Refresh saved reports and their displayed information
+await refreshSavedReports();
+        
+
+    } catch (error) {
+        alert(`Unable to open report: ${error.message}`);
+    }
+}
+
+
+        async function openReportPdf(reportId = currentReportId) {
+            if (!reportId) { alert('Please save the report first.'); return; }
+            try {
+                const blob = await apiRequest(`/reports/${reportId}/pdf`);
+                const url = URL.createObjectURL(blob);
+                window.open(url, '_blank');
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            } catch (error) { alert(`Unable to generate PDF: ${error.message}`); }
+        }
+
+        function setActiveTab(activeBtn, activePanel) {
+            if (activeBtn?.id) {
+                const panelKey = activeBtn.id.replace('NavBtn', '').replace('Btn', '');
+                if (history.state?.panel !== panelKey) history.pushState({ panel: panelKey }, '', `#${panelKey}`);
+            }
+            navBtns.forEach(btn => btn.classList.remove('active'));
+            if (activeBtn) activeBtn.classList.add('active');
+
+            dashboardArea.style.display = 'none';
+            createEvalArea.style.display = 'none';
+            headerConfigArea.style.display = 'none';
+            disclaimerConfigArea.style.display = 'none';
+            evalTableArea.style.display = 'none';
+            savedReportsArea.style.display = 'none';
+
+            if (activePanel) {
+                activePanel.style.display = 'block';
+            }
+        }
+
+
+        window.addEventListener('popstate', (event) => {
+            const key = event.state?.panel || 'dash';
+            const routes = {
+                dash: [dashNavBtn, dashboardArea], createEval: [createEvalNavBtn, createEvalArea],
+                evalTable: [evalTableNavBtn, evalTableArea], savedReports: [savedReportsNavBtn, savedReportsArea],
+                headerConfig: [headerConfigNavBtn, headerConfigArea], disclaimerConfig: [disclaimerConfigNavBtn, disclaimerConfigArea],
+            };
+            const route = routes[key];
+            if (route) {
+                navBtns.forEach(btn => btn.classList.remove('active'));
+                route[0]?.classList.add('active');
+                [dashboardArea, createEvalArea, headerConfigArea, disclaimerConfigArea, evalTableArea, savedReportsArea].forEach(panel => panel.style.display = 'none');
+                route[1].style.display = 'block';
+                if (route[1] === evalTableArea) renderTable();
+            }
+        });
+
+        function applyUserRolePermissions() {
+            const roleBadge = document.getElementById('userRoleBadge');
+            const welcomeHeading = document.getElementById('welcomeHeading');
+            const dashboardBtnRow = document.getElementById('dashboardBtnRow');
+            const adminOnlyTabs = document.querySelectorAll('.admin-only-tab');
+
+            if (currentUserRole === 'admin') {
+                roleBadge.className = 'admin-badge-pill';
+                roleBadge.textContent = 'admin (Admin)';
+                welcomeHeading.textContent = 'Welcome admin';
+                adminOnlyTabs.forEach(el => el.style.display = 'block');
+                dashboardBtnRow.style.display = 'flex';
+            } else {
+                roleBadge.className = 'user-badge-pill';
+                roleBadge.textContent = 'user';
+                welcomeHeading.textContent = 'Welcome user';
+                adminOnlyTabs.forEach(el => el.style.display = 'none');
+                dashboardBtnRow.style.display = 'flex';
+            }
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+
+        document.getElementById('loginCancelBtn').addEventListener('click', () => {
+            loginForm.reset();
+            loginError.textContent = '';
+        });
+
+        // One login form authenticates both ADMIN and USER accounts.
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                loginError.textContent = 'Please enter your registered email and password.';
+                return;
+            }
+
+            try {
+                const result = await apiRequest('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+
+                authToken = result.data.token;
+                loggedInUser = result.data.user;
+                currentUserRole = loggedInUser.role === 'ADMIN' ? 'admin' : 'user';
+
+                loginError.textContent = '';
+                portalsGrid.style.display = 'none';
+                appHeader.style.display = 'flex';
+
+                applyUserRolePermissions();
+                document.getElementById('userRoleBadge').textContent =
+                    `${loggedInUser.fullName} (${loggedInUser.role})`;
+                document.getElementById('welcomeHeading').textContent =
+                    `Welcome ${loggedInUser.fullName}`;
+
+                setActiveTab(dashNavBtn, dashboardArea);
+                await refreshSavedReports();
+            } catch (error) {
+                loginError.textContent = error.message;
+            }
+        });
+
+        dashNavBtn.addEventListener('click', () => setActiveTab(dashNavBtn, dashboardArea));
+        document.getElementById('evaluationBackBtn').addEventListener('click', () => setActiveTab(createEvalNavBtn, createEvalArea));
+        createEvalNavBtn.addEventListener('click', () => setActiveTab(createEvalNavBtn, createEvalArea));
+        evalTableNavBtn.addEventListener('click', () => {
+            renderTable();
+            setActiveTab(evalTableNavBtn, evalTableArea);
+        });
+        savedReportsNavBtn.addEventListener('click', async () => { setActiveTab(savedReportsNavBtn, savedReportsArea); try { await refreshSavedReports(); } catch (error) { alert(error.message); } });
+        headerConfigNavBtn.addEventListener('click', () => setActiveTab(headerConfigNavBtn, headerConfigArea));
+        disclaimerConfigNavBtn.addEventListener('click', () => setActiveTab(disclaimerConfigNavBtn, disclaimerConfigArea));
+
+        document.getElementById('saveHeaderBtn').addEventListener('click', async () => {
+            try {
+                const payload = {
+                    organizationName: document.getElementById('cfgOrg').value.trim(),
+                    departmentName: document.getElementById('cfgDept').value.trim(),
+                    tenderBidNumber: document.getElementById('cfgTender').value.trim(),
+                    date: document.getElementById('cfgDate').value ? `${document.getElementById('cfgDate').value}T00:00:00.000Z` : null,
+                    estimatedValue: document.getElementById('cfgVal').value.trim()
+                };
+                await apiRequest('/config/header', { method: 'PUT', body: JSON.stringify(payload) });
+                document.getElementById('organisation').value = payload.organizationName;
+                document.getElementById('department').value = payload.departmentName || '';
+                document.getElementById('tenderBidNo').value = payload.tenderBidNumber || '';
+                document.getElementById('evalDate').value = document.getElementById('cfgDate').value;
+                document.getElementById('estimatedValue').value = payload.estimatedValue || '';
+                alert('Default header configuration saved to the database.');
+            } catch (error) { alert(error.message); }
+        });
+
+        document.getElementById('saveDisclaimerBtn').addEventListener('click', async () => {
+            try {
+                const message = document.getElementById('cfgDisclaimer').value.trim();
+                await apiRequest('/config/disclaimer', { method: 'PUT', body: JSON.stringify({ message }) });
+                document.getElementById('finalDisclaimer').value = message;
+                alert('Default declaration saved to the database.');
+            } catch (error) { alert(error.message); }
+        });
+
+        // Creation page only collects counts. Document and requirement details are entered in the evaluation table.
+        document.getElementById('numBidders').addEventListener('input', event => {
+            event.target.value = event.target.value.replace(/[^0-9]/g, '');
+        });
+        document.getElementById('numDocs').addEventListener('input', event => {
+            event.target.value = event.target.value.replace(/[^0-9]/g, '');
+        });
+
+        document.getElementById('evaluationSetupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const titleVal = document.getElementById('pdfTitle').value.trim();
+            document.getElementById('displayTitleBox').textContent = titleVal || 'Comparative Technical Evaluation';
+            const bidderText = document.getElementById('numBidders').value.trim();
+            const docText = document.getElementById('numDocs').value.trim();
+            if (!/^[1-9]\d*$/.test(bidderText) || !/^[1-9]\d*$/.test(docText)) {
+                alert('Enter a whole number greater than zero for documents and bidders.');
+                return;
+            }
+            biddersCount = Number(bidderText);
+            const docCount = Number(docText);
+            if (biddersCount > 30 || docCount > 100) {
+                alert('Maximum allowed: 30 bidders and 100 documents.');
+                return;
+            }
+            currentReportId = null;
+            biddersNames = Array.from({ length: biddersCount }, () => '');
+            requirementsList = [];
+            nextRequirementId = 1;
+            documentsList = Array.from({ length: docCount }, (_, index) => {
+                const reqId = nextRequirementId++;
+                requirementsList.push({ id: reqId, name: '' });
+                return {
+                    id: index + 1,
+                    name: '',
+                    placeholderName: `Document ${index + 1}`,
+                    serialNumber: index + 1,
+                    requirementIds: [reqId],
+                    evaluations: {}
+                };
+            });
+            lastCheckedDuplicateKey = '';
+            renderTable();
+            evalTableNavBtn.click();
+        });
+
+function syncSerialGroupRequirements() {
+    const groups = new Map();
+
+    documentsList.forEach(doc => {
+        const serial = Number(doc.serialNumber) || 1;
+
+        if (!groups.has(serial)) {
+            groups.set(serial, []);
+        }
+
+        groups.get(serial).push(doc);
+    });
+
+    groups.forEach(groupDocs => {
+        // Collect only valid requirement IDs from this S.No group.
+        const sharedIds = [
+            ...new Set(
+                groupDocs.flatMap(doc =>
+                    Array.isArray(doc.requirementIds)
+                        ? doc.requirementIds
+                        : []
+                ).map(String)
+            )
+        ].filter(id =>
+            requirementsList.some(req => String(req.id) === id)
+        );
+
+        // Create exactly one blank requirement if the group has none.
+        
+
+        // Give every document in this S.No group the same requirement IDs.
+        groupDocs.forEach(doc => {
+            doc.requirementIds = sharedIds.map(id =>
+                requirementsList.find(req => String(req.id) === id).id
+            );
+        });
+    });
+}
+function validateBidderName(input, idx) {
+    const enteredName = input.value.trim();
+
+    if (!enteredName) return;
+
+    const duplicateIndex = biddersNames.findIndex((name, i) =>
+        i !== idx &&
+        name.trim().toLowerCase() === enteredName.toLowerCase()
+    );
+
+    if (duplicateIndex !== -1) {
+    showDuplicateBidderPopup(enteredName);
+
+    input.value = biddersNames[idx];
+    return;
+}
+
+    biddersNames[idx] = enteredName;
+}
+function showDuplicateBidderPopup(name) {
+    const popup = document.getElementById('duplicateBidderPopup');
+    const message = document.getElementById('duplicateBidderMessage');
+
+    message.textContent =
+        `"${name}" already exists. Please enter a different bidder name.`;
+
+    popup.classList.add('show');
+}
+
+function closeDuplicateBidderPopup() {
+    document.getElementById('duplicateBidderPopup')
+        .classList.remove('show');
+}
+
+function renderTable() {
+    const bidderPillsContainer = document.getElementById('bidderPillsContainer');
+    const tableHeaderRow = document.getElementById('tableHeaderRow');
+    const tableBodyRows = document.getElementById('tableBodyRows');
+
+    if (!bidderPillsContainer || !tableHeaderRow || !tableBodyRows) return;
+
+    while (biddersNames.length < biddersCount) {
+        biddersNames.push('');
+    }
+    biddersNames = biddersNames.slice(0, biddersCount);
+
+    // Synchronize requirements across documents with the same S.No.
+    syncSerialGroupRequirements();
+
+    documentsList.forEach(doc => {
+        doc.serialNumber = Number(doc.serialNumber) || 1;
+        doc.evaluations = doc.evaluations || {};
+        doc.requirementIds = doc.requirementIds || [];
+    });
+
+    // Render bidder name inputs.
+    bidderPillsContainer.innerHTML = '';
+
+    biddersNames.forEach((name, idx) => {
+        const pill = document.createElement('div');
+        pill.className = 'bidder-pill-input';
+
+        pill.innerHTML = `
+            <input type="text"
+                value="${escapeHTML(name)}"
+                placeholder="Bidder ${idx + 1}"
+                oninput="updateBidderName(${idx}, this.value)" />
+        `;
+
+        bidderPillsContainer.appendChild(pill);
+    });
+
+    // Render table headers.
+
+let headerHTML = `
+    <th class="sno-cell">S.No</th>
+    <th class="document-cell">Document</th>
+    <th class="requirement-cell">Requirements</th>
+`;
+
+biddersNames.forEach((name, idx) => {
+    headerHTML += `
+        <th class="bidder-cell">
+            <div style="display:flex; align-items:center; gap:5px;">
+                <input type="text"
+                    class="table-header-input"
+                    value="${escapeHTML(name)}"
+                    onchange="validateBidderName(this, ${idx})"
+                    placeholder="Bidder ${idx + 1}"
+                    oninput="updateBidderName(${idx}, this.value)" />
+
+                <button type="button"
+                    onclick="removeBidder(${idx})"
+                    title="Delete bidder"
+                    style="background:#dc3545;
+                           color:white;
+                           border:none;
+                           border-radius:4px;
+                           width:25px;
+                           height:25px;
+                           cursor:pointer;
+                           font-weight:bold;
+                           flex-shrink:0;">
+                    ×
+                </button>
+            </div>
+        </th>
+    `;
+});
+
+tableHeaderRow.innerHTML = headerHTML;
+
+
+    // Group documents by S.No.
+    const groups = new Map();
+
+    documentsList.forEach(doc => {
+        const serial = Number(doc.serialNumber) || 1;
+
+        if (!groups.has(serial)) {
+            groups.set(serial, []);
+        }
+
+        groups.get(serial).push(doc);
+    });
+
+    let bodyHTML = '';
+
+    // Render each S.No group.
+    
+groups.forEach((groupDocs, serial) => {
+
+    const sharedIds = groupDocs[0].requirementIds || [];
+
+    const groupRequirements = sharedIds
+        .map(id => requirementsList.find(
+            req => String(req.id) === String(id)
+        ))
+        .filter(Boolean);
+
+    const documentCount = groupDocs.length;
+
+    groupDocs.forEach((doc, docIndex) => {
+        bodyHTML += '<tr>';
+
+        // 1. S.No cell
+        if (docIndex === 0) {
+            bodyHTML += `
+                <td class="sno-cell" rowspan="${documentCount}">
+                    ${serial}
+                </td>
+            `;
+        }
+
+        // 2. Document cell — comes before Requirements
+        bodyHTML += `
+            <td class="document-cell">
+                <div class="doc-cell-box">
+                    <input type="text"
+                        class="doc-input"
+                        value="${escapeHTML(doc.name || '')}"
+                        placeholder="Document ${documentsList.indexOf(doc) + 1}"
+                        oninput="updateDocName(${doc.id}, this.value)" />
+
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                        <button type="button"
+                            class="table-action-btn"
+                            onclick="addDocumentUnderSerial(${serial})">
+                            + Sub-document
+                        </button>
+
+                        <button type="button"
+                            class="doc-del-btn"
+                            onclick="deleteDoc(${doc.id})">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </td>
+        `;
+
+        // 3. Requirements cell — displayed only once per S.No
+        if (docIndex === 0) {
+            let requirementHTML = '';
+
+            groupRequirements.forEach(requirement => {
+                requirementHTML += `
+                    <div class="requirement-entry-row">
+                        <input type="text"
+                            class="form-input requirement-inline-input"
+                            value="${escapeHTML(requirement.name || '')}"
+                            placeholder="Enter requirement"
+                            oninput="updateRequirement('${requirement.id}', this.value)" />
+
+                        <button type="button"
+                            class="doc-del-btn"
+                            title="Remove requirement"
+                            onclick="deleteRequirement('${requirement.id}')">
+                            ×
+                        </button>
+                    </div>
+                `;
+            });
+
+            requirementHTML += `
+                <button type="button"
+                    class="table-action-btn"
+                    onclick="addRequirementToDocument(${doc.id})">
+                    + Requirement
+                </button>
+            `;
+
+            bodyHTML += `
+                <td class="requirement-cell" rowspan="${documentCount}">
+                    ${requirementHTML}
+                </td>
+            `;
+        }
+
+        // 4. Independent bidder evaluations for each document
+        for (let b = 0; b < biddersCount; b++) {
+            const evaluation = doc.evaluations[b] || {};
+            const status = evaluation.status || 'select';
+
+            bodyHTML += `
+                <td class="bidder-cell">
+                    <select class="bidder-select"
+                        onchange="updateDocEvaluation(${doc.id}, ${b}, 'status', this.value)">
+                        <option value="select" ${status === 'select' ? 'selected' : ''}>-- select --</option>
+                        <option value="Submitted" ${status === 'Submitted' ? 'selected' : ''}>Submitted</option>
+                        <option value="Not Submitted" ${status === 'Not Submitted' ? 'selected' : ''}>Not Submitted</option>
+                        <option value="Partially Submitted" ${status === 'Partially Submitted' ? 'selected' : ''}>Partially Submitted</option>
+                        <option value="Improperly Submitted" ${status === 'Improperly Submitted' ? 'selected' : ''}>Improperly Submitted</option>
+                        <option value="Not Properly Submitted" ${status === 'Not Properly Submitted' ? 'selected' : ''}>Not Properly Submitted</option>
+                    </select>
+
+                    <textarea class="bidder-remarks"
+                        placeholder="Remarks"
+                        oninput="updateDocEvaluation(${doc.id}, ${b}, 'remarks', this.value)">${escapeHTML(evaluation.remarks || '')}</textarea>
+                </td>
+            `;
+        }
+
+        bodyHTML += '</tr>';
+    });
+});
+
+
+    tableBodyRows.innerHTML = bodyHTML;
+
+    buildPrintChunks();
+}
+
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+
+window.removeBidder = function(index) {
+    if (biddersCount <= 1) {
+        alert("At least one bidder is required.");
+        return;
+    }
+
+    if (!confirm("Are you sure you want to delete this bidder and their evaluation data?")) {
+        return;
+    }
+
+    // Remove the bidder name.
+    biddersNames.splice(index, 1);
+    biddersCount--;
+
+    // Remove this bidder's evaluation and shift remaining indexes.
+    documentsList.forEach(doc => {
+        const oldEvaluations = doc.evaluations || {};
+        const newEvaluations = {};
+
+        Object.keys(oldEvaluations).forEach(key => {
+            const oldIndex = Number(key);
+
+            if (oldIndex < index) {
+                newEvaluations[oldIndex] = oldEvaluations[key];
+            } else if (oldIndex > index) {
+                newEvaluations[oldIndex - 1] = oldEvaluations[key];
+            }
+        });
+
+        doc.evaluations = newEvaluations;
+    });
+
+    const bidderInput = document.getElementById('numBidders');
+    if (bidderInput) {
+        bidderInput.value = biddersCount;
+    }
+
+    renderTable();
+};
+
+
+window.updateDocumentRequirements = function(docId, selectElement) {
+    const doc = documentsList.find(d => d.id === docId);
+
+    if (!doc) return;
+
+    doc.requirementIds = Array.from(
+        selectElement.selectedOptions,
+        option => Number(option.value)
+    );
+
+    renderTable();
+};
+
+window.updateDocEvaluation = function(docId, bidderIndex, field, value) {
+    const doc = documentsList.find(d => d.id === docId);
+
+    if (!doc) return;
+
+    if (!doc.evaluations) {
+        doc.evaluations = {};
+    }
+
+    if (!doc.evaluations[bidderIndex]) {
+        doc.evaluations[bidderIndex] = {
+            status: "select",
+            remarks: ""
+        };
+    }
+
+    doc.evaluations[bidderIndex][field] = value;
+};
+
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        function renderRequirementsEditor() {
+            const host = document.getElementById('requirementsEditorList');
+            if (!host) return;
+            host.innerHTML = '';
+            requirementsList.forEach((req, idx) => {
+                const row = document.createElement('div');
+                row.style.cssText = 'padding:10px;border:1px solid rgba(255,255,255,.15);border-radius:8px;';
+                const selected = documentsList.filter(d => (d.requirementIds || []).includes(req.id)).map(d => d.id);
+                row.innerHTML = `<div style="display:flex;gap:8px;align-items:center;"><input class="form-input" style="flex:1;" value="${escapeHtml(req.name)}" placeholder="Requirement ${idx + 1}" oninput="updateRequirement('${req.id}',this.value)"><button type="button" class="doc-del-btn" onclick="deleteRequirement('${req.id}')">Delete</button></div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">${documentsList.map((d, di) => `<label style="font-size:12px;"><input type="checkbox" ${selected.includes(d.id) ? 'checked' : ''} onchange="toggleRequirementDocument('${req.id}',${d.id},this.checked)"> ${escapeHtml(d.name || d.placeholderName || `Document ${di + 1}`)}</label>`).join('')}</div>`;
+                host.appendChild(row);
+            });
+        }
+
+        function buildPrintChunks() {
+            const container = document.getElementById('printChunksContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const bidderChunkSize = 4;
+            const docsPerPage = 12;
+            const totalBidders = biddersNames.length;
+
+            const org = document.getElementById('organisation').value || "Airports Authority of India";
+            const dept = document.getElementById('department').value || "Department of Information Technology";
+            const pdfTitle = document.getElementById('pdfTitle').value || "Comparative Technical Evaluation";
+            const tenderNo = document.getElementById('tenderBidNo').value || "GEM/2026/B/8083094";
+            const rawDate = document.getElementById('evalDate').value || "2026-09-25";
+
+            let formattedDate = rawDate;
+            if (rawDate.includes('-')) {
+                const parts = rawDate.split('-');
+                if (parts.length === 3) formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            const estVal = document.getElementById('estimatedValue').value || "Rs. 27,81,366/-";
+            const declarationText = document.getElementById('finalDisclaimer').value || "The Technical Evaluation Committee declares that, they have no conflict of interest with any of the bidders in this tender.";
+
+            const totalBidderChunks = Math.ceil(totalBidders / bidderChunkSize);
+            const totalDocChunks = Math.max(1, Math.ceil(documentsList.length / docsPerPage));
+
+            for (let bChunkIdx = 0; bChunkIdx < totalBidderChunks; bChunkIdx++) {
+                const startB = bChunkIdx * bidderChunkSize;
+                const chunkBiddersNames = biddersNames.slice(startB, startB + bidderChunkSize);
+
+                for (let dChunkIdx = 0; dChunkIdx < totalDocChunks; dChunkIdx++) {
+                    const startD = dChunkIdx * docsPerPage;
+                    const chunkDocs = documentsList.slice(startD, startD + docsPerPage);
+                    const isVeryLastPage = (bChunkIdx === totalBidderChunks - 1) && (dChunkIdx === totalDocChunks - 1);
+
+                    const pageDiv = document.createElement('div');
+                    pageDiv.className = 'print-chunk-page';
+
+                    let chunkHTML = `
+                        <div class="pdf-header-block">
+                            <div class="pdf-h1">${org}</div>
+                            <div class="pdf-h2">${dept}</div>
+                            <div class="pdf-h3">${pdfTitle}</div>
+                            <div class="pdf-h4">GeM Bid Number : ${tenderNo} &nbsp;&nbsp; Dt : ${formattedDate} &nbsp;&nbsp; Estimated Value : ${estVal}</div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 38px;">S.No</th>
+                                    <th style="width: 150px;">Documents</th>
+                                    <th style="width: 190px;">Requirements</th>
+                    `;
+                    chunkBiddersNames.forEach(bName => {
+                        chunkHTML += `<th>${bName}</th>`;
+                    });
+                    chunkHTML += `</tr></thead><tbody>`;
+
+                    const chunkSerialCounts = {};
+                    chunkDocs.forEach(doc => {
+                        const serial = String(Number(doc.serialNumber) || 1);
+                        const rows = Math.max(1, (doc.requirementIds || []).length);
+                        chunkSerialCounts[serial] = (chunkSerialCounts[serial] || 0) + rows;
+                    });
+                    const chunkSerialRendered = new Set();
+                    chunkDocs.forEach((doc, idxInChunk) => {
+                        const pageSNo = Number(doc.serialNumber) || 1;
+                        const linkedRequirements = (doc.requirementIds || []).map(id => requirementsList.find(req => String(req.id) === String(id))).filter(Boolean);
+                        const rowCount = Math.max(1, linkedRequirements.length);
+                        for (let row = 0; row < rowCount; row++) {
+                            const req = linkedRequirements[row];
+                            chunkHTML += '<tr>';
+                            if (row === 0) {
+                                const serialKey = String(pageSNo);
+                                if (!chunkSerialRendered.has(serialKey)) {
+                                    chunkSerialRendered.add(serialKey);
+                                    chunkHTML += `<td rowspan="${chunkSerialCounts[serialKey]}" style="text-align:center;font-weight:700;">${pageSNo}</td>`;
+                                }
+                                chunkHTML += `<td rowspan="${rowCount}"><strong>${escapeHTML(doc.name || '')}</strong></td>`;
+                            }
+                            chunkHTML += `<td>${req ? escapeHTML(req.name) : '<span style="color:#888">No requirement linked</span>'}</td>`;
+                            if (row === 0) {
+                                for (let b = 0; b < chunkBiddersNames.length; b++) {
+                                    const evaluation = doc.evaluations?.[startB + b] || {};
+                                    chunkHTML += `<td rowspan="${rowCount}"><div>Status: ${escapeHTML(evaluation.status || 'Not selected')}</div><div>Remarks: ${escapeHTML(evaluation.remarks || '-')}</div></td>`;
+                                }
+                            }
+                            chunkHTML += '</tr>';
+                        }
+                    });
+                    chunkHTML += `</tbody></table>`;
+
+                    if (isVeryLastPage) {
+                        chunkHTML += `
+                            <div class="pdf-declaration-box">
+                                ${declarationText}
+                            </div>
+                        `;
+                    }
+
+                    pageDiv.innerHTML = chunkHTML;
+                    container.appendChild(pageDiv);
+                }
+            }
+        }
+
+        function analyzeLiveDuplicates() {
+            let nameMap = {};
+            let duplicatesFound = [];
+
+            
+biddersNames.forEach((name, idx) => {
+    headerHTML += `
+        <th class="bidder-cell">
+            <div style="display:flex; align-items:center; gap:5px;">
+                <input type="text"
+                    class="table-header-input"
+                    value="${escapeHTML(name)}"
+                    placeholder="Bidder ${idx + 1}"
+                    oninput="updateBidderName(${idx}, this.value)" />
+
+                <button type="button"
+                    onclick="removeBidder(${idx})"
+                    title="Delete bidder"
+                    style="background:#dc3545; color:white; border:none;
+                    border-radius:4px; width:25px; height:25px;
+                    cursor:pointer; font-weight:bold; flex-shrink:0;">
+                    ×
+                </button>
+            </div>
+        </th>
+    `;
+});
+
+
+            for (let key in nameMap) {
+                if (nameMap[key].length > 1) {
+                    duplicatesFound.push(nameMap[key].join(' and '));
+                }
+            }
+
+            let currentDuplicateKey = duplicatesFound.join('|');
+
+            if (duplicatesFound.length > 0) {
+                if (currentDuplicateKey !== lastCheckedDuplicateKey) {
+                    lastCheckedDuplicateKey = currentDuplicateKey;
+                    duplicateModalMsg.textContent = `Both bidder names are same (${duplicatesFound.join(', ')}). Shall I continue?`;
+                    duplicateBidderModal.style.display = 'flex';
+                }
+            } else {
+                lastCheckedDuplicateKey = "";
+            }
+        }
+
+        window.updateBidderName = function (idx, val) {
+            biddersNames[idx] = val;
+            const inputs = document.querySelectorAll(`input[oninput*="updateBidderName(${idx}"]`);
+            inputs.forEach(inp => {
+                if (inp.value !== val) inp.value = val;
+            });
+
+            analyzeLiveDuplicates();
+            buildPrintChunks();
+        };
+
+        window.updateDocName = function (docId, val) {
+            const doc = documentsList.find(d => d.id === docId);
+            if (doc) doc.name = val;
+            buildPrintChunks();
+        };
+
+        window.updateRequirement = function (id, value) {
+            // Inline HTML handlers pass IDs as strings; loaded reports may use either strings or numbers.
+            const req = requirementsList.find(r => String(r.id) === String(id));
+            if (req) req.name = value;
+            // Update the in-memory value without rebuilding the table, so typing is never interrupted.
+            buildPrintChunks();
+        };
+    
+window.deleteRequirement = function(id) {
+    const targetId = String(id);
+
+    // Find every document that uses this requirement.
+    const owners = documentsList.filter(doc =>
+        (doc.requirementIds || []).some(
+            reqId => String(reqId) === targetId
+        )
+    );
+
+    // Remove the requirement globally.
+    requirementsList = requirementsList.filter(
+        req => String(req.id) !== targetId
+    );
+
+    // Remove its ID from every document.
+    documentsList.forEach(doc => {
+        doc.requirementIds = (doc.requirementIds || []).filter(
+            reqId => String(reqId) !== targetId
+        );
+    });
+
+    // Create only ONE replacement requirement per affected S.No group.
+    const affectedSerials = new Set(
+        owners.map(doc => Number(doc.serialNumber) || 1)
+    );
+
+    affectedSerials.forEach(serial => {
+        const groupDocs = documentsList.filter(
+            doc => (Number(doc.serialNumber) || 1) === serial
+        );
+
+        if (groupDocs.length > 0 &&
+            !groupDocs.some(doc => doc.requirementIds.length > 0)) {
+
+            const newId = nextRequirementId++;
+            requirementsList.push({ id: newId, name: '' });
+
+            groupDocs.forEach(doc => {
+                doc.requirementIds = [newId];
+            });
+        }
+    });
+
+    renderTable();
+};
+
+        window.toggleRequirementDocument = function (requirementId, documentId, checked) {
+            const doc = documentsList.find(d => d.id === documentId);
+            if (!doc) return;
+            doc.requirementIds = doc.requirementIds || [];
+            if (checked && !doc.requirementIds.includes(requirementId)) doc.requirementIds.push(requirementId);
+            if (!checked) doc.requirementIds = doc.requirementIds.filter(x => x !== requirementId);
+            renderTable();
+        };
+       window.addRequirementToDocument = function(docId) {
+    const doc = documentsList.find(
+        item => Number(item.id) === Number(docId)
+    );
+
+    if (!doc) return;
+
+    const serial = Number(doc.serialNumber) || 1;
+
+    const newReqId = nextRequirementId++;
+
+    requirementsList.push({
+        id: newReqId,
+        name: ''
+    });
+
+    // Share this new requirement with every document under this S.No.
+    documentsList
+        .filter(item => (Number(item.serialNumber) || 1) === serial)
+        .forEach(item => {
+            item.requirementIds = item.requirementIds || [];
+            item.requirementIds.push(newReqId);
+        });
+
+    renderTable();
+};
+
+        window.addDocumentUnderSerial = function(serialNumber) {
+    const serial = Number(serialNumber) || 1;
+
+    const groupDocs = documentsList.filter(
+        doc => (Number(doc.serialNumber) || 1) === serial
+    );
+
+    const sharedRequirementIds = groupDocs.length
+        ? [...groupDocs[0].requirementIds]
+        : [];
+
+    const newId = documentsList.reduce(
+        (max, doc) => Math.max(max, Number(doc.id) || 0),
+        0
+    ) + 1;
+
+    const newDoc = {
+        id: newId,
+        name: '',
+        placeholderName: `Document ${newId}`,
+        serialNumber: serial,
+        requirementIds: sharedRequirementIds,
+        evaluations: {}
+    };
+
+    const lastIndex = documentsList
+        .map(doc => Number(doc.serialNumber) || 1)
+        .lastIndexOf(serial);
+
+    documentsList.splice(
+        lastIndex >= 0 ? lastIndex + 1 : documentsList.length,
+        0,
+        newDoc
+    );
+
+    renderTable();
+};
+
+        document.getElementById('addDocBtn').addEventListener('click', () => {
+    const sameSerial = documentsList.length
+        ? Number(documentsList[documentsList.length - 1].serialNumber) || 1
+        : 1;
+
+    addDocumentUnderSerial(sameSerial);
+});
+
+        document.getElementById('addSerialGroupBtn').addEventListener('click', () => {
+    const maxSerial = documentsList.reduce(
+        (max, doc) => Math.max(max, Number(doc.serialNumber) || 0),
+        0
+    );
+
+    const newId = documentsList.reduce(
+        (max, doc) => Math.max(max, Number(doc.id) || 0),
+        0
+    ) + 1;
+
+    const reqId = nextRequirementId++;
+
+    requirementsList.push({
+        id: reqId,
+        name: ''
+    });
+
+    documentsList.push({
+        id: newId,
+        name: '',
+        placeholderName: `Document ${newId}`,
+        serialNumber: maxSerial + 1,
+        requirementIds: [reqId],
+        evaluations: {}
+    });
+
+    renderTable();
+});
+
+        document.getElementById('addBidderBtn').addEventListener('click', () => {
+            biddersCount++;
+            biddersNames.push("");
+            document.getElementById('numBidders').value = biddersCount;
+            renderTable();
+        });
+
+
+
+        window.deleteDoc = function (docId) {
+            const removed = documentsList.find(d => d.id === docId);
+            documentsList = documentsList.filter(d => d.id !== docId);
+            if (removed) {
+                const stillUsed = new Set(documentsList.flatMap(d => d.requirementIds || []));
+                requirementsList = requirementsList.filter(req => stillUsed.has(req.id));
+            }
+            renderTable();
+        };
+
+        document.getElementById('saveReportBtn').addEventListener('click', async () => {
+            try {
+                const payload = getReportPayload();
+                const path = currentReportId ? `/reports/${currentReportId}` : '/reports';
+                const result = await apiRequest(path, { method: currentReportId ? 'PUT' : 'POST', body: JSON.stringify(payload) });
+                currentReportId = result.data.id;
+                await refreshSavedReports();
+                alert('Report successfully saved to the MySQL database!');
+                savedReportsNavBtn.click();
+            } catch (error) { alert(`Unable to save report: ${error.message}`); }
+        });
+
+        document.getElementById('previewPdfBtn').addEventListener('click', async () => {
+            if (!currentReportId) {
+                alert('Save the report first. Then click Preview PDF to view the generated backend PDF.');
+                return;
+            }
+            await openReportPdf(currentReportId);
+        });
+
+        modalCancelBtn.addEventListener('click', () => {
+            duplicateBidderModal.style.display = 'none';
+            lastCheckedDuplicateKey = "";
+        });
+
+        modalContinueBtn.addEventListener('click', () => {
+            duplicateBidderModal.style.display = 'none';
+        });
+
+        document.getElementById('newEvalBtn').addEventListener('click', () => createEvalNavBtn.click());
+        document.getElementById('savedReportsBtn').addEventListener('click', () => savedReportsNavBtn.click());
+
+        document.getElementById('signOutBtn').addEventListener('click', async () => {
+            try { if (authToken) await apiRequest('/auth/logout', { method: 'POST' }); } catch (_) {}
+            authToken = ''; loggedInUser = null; currentReportId = null;
+            loginForm.reset();
+            loginError.textContent = '';
+            dashboardArea.style.display = 'none';
+            createEvalArea.style.display = 'none';
+            headerConfigArea.style.display = 'none';
+            disclaimerConfigArea.style.display = 'none';
+            evalTableArea.style.display = 'none';
+            savedReportsArea.style.display = 'none';
+            appHeader.style.display = 'none';
+            portalsGrid.style.display = 'grid';
+        });
+    </script>
+    <div id="duplicateBidderPopup" class="duplicate-popup-overlay">
+    <div class="duplicate-popup">
+        <div class="duplicate-popup-icon">!</div>
+        <h3>Duplicate Bidder Name</h3>
+        <p id="duplicateBidderMessage">
+            This bidder name already exists. Please enter a different name.
+        </p>
+        <button type="button" onclick="closeDuplicateBidderPopup()">
+            OK
+        </button>
+    </div>
+</div>
+</body>
+
+</html>

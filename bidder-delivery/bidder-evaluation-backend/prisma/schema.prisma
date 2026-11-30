@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  NOT_SUBMITTED
+  PARTIALLY_SUBMITTED
+  IMPROPERLY_SUBMITTED
+  NOT_PROPERLY_SUBMITTED
+  CUSTOM
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Char(36)
+  fullName     String
+  email        String        @unique
+  username String? @unique
+  passwordHash String
+  role         UserRole      @default(USER)
+  status       AccountStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  reports      EvaluationReport[] @relation("ReportCreator")
+  updatedDisclaimers DisclaimerConfig[] @relation("DisclaimerUpdater")
+}
+
+model EvaluationReport {
+  id                String      @id @default(uuid()) @db.Char(36)
+  title             String
+  purpose           String?
+  evaluationDate    DateTime?
+  tenderBidNumber   String?
+  estimatedValue    String?
+  additionalHeader  String?
+  createdById       String      @db.Char(36)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  createdBy         User        @relation("ReportCreator", fields: [createdById], references: [id])
+  bidders           Bidder[]
+  documents         EvaluationDocument[]
+  requirements      Requirement[]
+  evaluations       EvaluationDetail[]
+  headerSnapshot    Json?
+  disclaimerSnapshot Json?
+
+  @@index([createdById, updatedAt])
+  @@index([title])
+}
+
+model Bidder {
+  id        String @id @default(uuid()) @db.Char(36)
+  reportId  String @db.Char(36)
+  name      String
+  sortOrder Int
+  report    EvaluationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  evaluations EvaluationDetail[]
+
+  @@unique([reportId, sortOrder])
+  @@index([reportId])
+}
+
+model EvaluationDocument {
+  id        String @id @default(uuid()) @db.Char(36)
+  reportId  String @db.Char(36)
+  name      String
+  sortOrder Int
+  serialNumber Int      @default(1)
+  report    EvaluationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  subDocuments SubDocument[]
+  requirementLinks DocumentRequirement[]
+  evaluations EvaluationDetail[]
+
+  @@unique([reportId, sortOrder])
+  @@index([reportId])
+}
+
+model SubDocument {
+  id         String @id @default(uuid()) @db.Char(36)
+  documentId String @db.Char(36)
+  name       String
+  sortOrder  Int
+  document   EvaluationDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  evaluations EvaluationDetail[]
+
+  @@unique([documentId, sortOrder])
+  @@index([documentId])
+}
+
+model EvaluationDetail {
+  id              String @id @default(uuid()) @db.Char(36)
+  reportId        String @db.Char(36)
+  bidderId        String @db.Char(36)
+  documentId      String @db.Char(36)
+  subDocumentId   String? @db.Char(36)
+  status          SubmissionStatus?
+  customStatus    String?
+  remarks         String? @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  report          EvaluationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  bidder          Bidder @relation(fields: [bidderId], references: [id], onDelete: Cascade)
+  document        EvaluationDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  subDocument     SubDocument? @relation(fields: [subDocumentId], references: [id], onDelete: Cascade)
+
+  @@index([reportId, bidderId, documentId])
+  @@index([subDocumentId])
+}
+
+model HeaderConfig {
+  id                    String   @id @default(uuid()) @db.Char(36)
+  organizationName      String
+  departmentName        String?
+  reportHeading         String?
+  tenderBidNumber       String?
+  date                  DateTime?
+  estimatedValue        String?
+  additionalInformation String? @db.Text
+  updatedAt             DateTime @updatedAt
+}
+
+model DisclaimerConfig {
+  id               String   @id @default(uuid()) @db.Char(36)
+  message          String
+  signatureName    String?
+  designation      String?
+  updatedById      String?  @db.Char(36)
+  updatedAt        DateTime @updatedAt
+  updatedBy        User?    @relation("DisclaimerUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+
+// Requirements are independent report-level records. A requirement may be
+// linked to multiple documents through DocumentRequirement.
+model Requirement {
+  id        String @id @default(uuid()) @db.Char(36)
+  reportId  String @db.Char(36)
+  name      String
+  sortOrder Int
+
+  report    EvaluationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  documents DocumentRequirement[]
+
+  @@unique([reportId, sortOrder])
+  @@index([reportId])
+}
+
+model DocumentRequirement {
+  id            String @id @default(uuid()) @db.Char(36)
+  documentId    String @db.Char(36)
+  requirementId String @db.Char(36)
+
+  document      EvaluationDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  requirement   Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, requirementId])
+  @@index([documentId])
+  @@index([requirementId])
+}

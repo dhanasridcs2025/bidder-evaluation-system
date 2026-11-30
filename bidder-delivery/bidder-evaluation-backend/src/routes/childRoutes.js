@@ -1,0 +1,18 @@
+const router = require("express").Router();
+const c = require("../controllers/childController");
+const { authenticate } = require("../middleware/auth");
+router.use(authenticate);
+router.post("/reports/:reportId/bidders", c.addBidder);
+router.put("/bidders/:id", c.updateBidder);
+router.delete("/bidders/:id", c.deleteBidder);
+router.post("/reports/:reportId/documents", c.addDocument);
+router.put("/documents/:id", c.updateDocument);
+router.delete("/documents/:id", c.deleteDocument);
+router.post("/documents/:documentId/sub-documents", c.addSubDocument);
+router.put("/sub-documents/:id", c.updateSubDocument);
+router.delete("/sub-documents/:id", c.deleteSubDocument);
+router.post("/evaluations", c.createEvaluation);
+router.get("/reports/:reportId/evaluations", c.listEvaluations);
+router.put("/evaluations/:id", c.updateEvaluation);
+router.delete("/evaluations/:id", c.deleteEvaluation);
+module.exports = router;

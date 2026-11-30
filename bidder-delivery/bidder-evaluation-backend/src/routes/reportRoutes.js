@@ -1,0 +1,14 @@
+const router = require("express").Router();
+const c = require("../controllers/reportController");
+const { authenticate } = require("../middleware/auth");
+const validate = require("../middleware/validate");
+const { reportSchema } = require("../validators/schemas");
+router.use(authenticate);
+router.post("/", validate(reportSchema), c.create);
+router.get("/", c.list);
+router.get("/:id", c.get);
+router.put("/:id", validate(reportSchema), c.update);
+router.delete("/:id", c.remove);
+router.get("/:id/pdf", c.pdf);
+router.get("/:id/pdf/preview", c.pdf);
+module.exports = router;

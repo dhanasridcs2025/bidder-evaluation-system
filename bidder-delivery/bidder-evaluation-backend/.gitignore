@@ -1,0 +1,6 @@
+node_modules/
+.env
+generated-pdfs/*
+!generated-pdfs/.gitkeep
+coverage/
+.DS_Store

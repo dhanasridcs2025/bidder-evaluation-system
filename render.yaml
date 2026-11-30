@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bidder-evaluation-backend
+    env: node
+    plan: free
+    rootDir: bidder-delivery/bidder-evaluation-backend
+    buildCommand: npm install && npx prisma generate
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: CORS_ORIGIN
+        sync: false

@@ -1,0 +1,3 @@
+# Runtime local environment config (do not commit actual deployed endpoints if private)
+.DS_Store
+Thumbs.db
